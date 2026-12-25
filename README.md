@@ -9,6 +9,29 @@ public datasets (BUSI, BUS-BRA, BUS-UCLM). The main focus of the work is
 **honest evaluation**: leakage-free splitting, measuring run-to-run noise, and
 testing generalization to an unseen data source.
 
+> A PyTorch re-implementation is in
+> [breast-ultrasound-classification-pytorch](https://github.com/Janko105/breast-ultrasound-classification-pytorch).
+
+## Test set results
+
+Evaluated once, with the threshold frozen on validation. 504 images, 166
+malignant, 319 independent lesion groups; 95% confidence intervals from a
+grouped bootstrap (2,000 resamples of lesions, not images).
+
+| Metric | Value | 95% CI |
+|---|---|---|
+| **AUC** (8-model ensemble) | **0.880** | 0.838 – 0.916 |
+| Sensitivity @ threshold 0.2894 | 0.922 | 0.869 – 0.967 |
+| Specificity @ threshold 0.2894 | 0.630 | 0.567 – 0.691 |
+| PPV / NPV | 0.550 / 0.943 | |
+| AUC on BUS-BRA (373 images, 211 groups) | 0.861 | 0.809 – 0.908 |
+| AUC on BUSI (131 images, 108 groups) | 0.932 | 0.884 – 0.970 |
+
+- The threshold targeted 0.90 sensitivity on validation and gave 0.92 on test (specificity +0.03 vs. validation).
+- 13 of 166 malignant lesions missed; 125 of 338 benign lesions flagged. At this operating point the model is a rule-out aid (NPV 0.94), not a diagnosis.
+- On the same 373 BUS-BRA test images, the radiologist's **BI-RADS category alone reaches AUC 0.893**, versus 0.861 for the model: the model does not beat the clinical reference, it reaches a similar range from the image alone.
+- All 37 BI-RADS 5 cases were classified correctly. Errors concentrate in BI-RADS 2–4 and are mostly false alarms (BI-RADS 3: 49% correct), the price of the high-sensitivity threshold.
+
 ## Key findings
 
 | | |
@@ -101,6 +124,8 @@ Fakultet tehničkih nauka u Čačku, Univerzitet u Kragujevcu, 2026.
 - Kod nasumične podele **44,4% ± 1,8%** validacionih slika ima skoro identičan snimak iste lezije u treningu; grupna podela to svodi na 0.
 - Šum između inicijalizacija: sd ≈ 0,017 AUC, pa se sa tri pokretanja po grani pouzdano otkriva tek razlika od ~0,038.
 - Ansambl osam modela: AUC na validaciji **0,862**; prag odluke 0,2894 izabran na validaciji za senzitivnost 0,90.
+- **Test skup** (504 snimka, 319 grupa, jednokratna evaluacija): AUC **0,880** (95% IP 0,838–0,916), senzitivnost 0,922 (0,869–0,967), specifičnost 0,630 (0,567–0,691), NPV 0,943. Po izvoru: BUS-BRA 0,861, BUSI 0,932.
+- Na istim BUS-BRA snimcima sama BI-RADS kategorija radiologa daje AUC 0,893, a model 0,861: model ne nadmašuje kliničku referencu, ali joj se približava samo na osnovu slike.
 - Izostavljanje izvora BUS-BRA spušta eksterni AUC na ~0,60; kontrolni eksperiment razdvaja uticaj količine podataka od uticaja domena.
 
 ### Sadržaj repozitorijuma
